@@ -14,7 +14,7 @@ chrome.tabs.onUpdated.addListener(
         title: tab.title || "No Title",
         hostname: hostname,
         url: tab.url,
-        visitedAt: new Date().toLocaleString(),
+        visitedAt: new Date().toISOString(),
         visitCount: 1
       };
 
@@ -35,7 +35,10 @@ chrome.tabs.onUpdated.addListener(
             existing.visitCount += 1;
 
             existing.visitedAt =
-              new Date().toLocaleString();
+              new Date().toISOString();
+
+            pageData.visitCount =
+              existing.visitCount;
 
           } else {
 
@@ -49,6 +52,42 @@ chrome.tabs.onUpdated.addListener(
           chrome.storage.local.set({
             history: history
           });
+
+          // Save into PostgreSQL via Node API
+          fetch(
+            "http://localhost:3000/visited",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json"
+              },
+              body: JSON.stringify({
+                title: pageData.title,
+                hostname: pageData.hostname,
+                url: pageData.url,
+                visit_time:
+                  pageData.visitedAt,
+                visit_count:
+                  pageData.visitCount
+              })
+            }
+          )
+          .then(response =>
+            response.json()
+          )
+          .then(data =>
+            console.log(
+              "Saved to DB:",
+              data
+            )
+          )
+          .catch(error =>
+            console.error(
+              "DB Error:",
+              error
+            )
+          );
         }
       );
     }

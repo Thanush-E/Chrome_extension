@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Page Tracker Pro",
-  "version": "2.0",
+  "name": "Visited Pages Tracker",
+  "version": "1.0",
 
   "permissions": [
     "tabs",
@@ -9,14 +9,11 @@
   ],
 
   "host_permissions": [
-    "<all_urls>"
+    "<all_urls>",
+    "http://localhost:3000/*"
   ],
 
   "background": {
     "service_worker": "background.js"
-  },
-
-  "action": {
-    "default_popup": "popup.html"
   }
 }
