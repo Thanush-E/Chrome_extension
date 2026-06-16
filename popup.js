@@ -1,114 +1,55 @@
-const historyDiv =
-document.getElementById("history");
+document
+.getElementById("saveBtn")
+.addEventListener(
+    "click",
+    async () => {
 
-const clearBtn =
-document.getElementById("clearBtn");
+        const note =
+            document
+            .getElementById("note")
+            .value;
 
-const searchInput =
-document.getElementById("search");
+        if (!note.trim()) {
+            return;
+        }
 
-let allHistory = [];
+        try {
 
-function renderHistory(data){
+            const response =
+                await fetch(
+                    "http://localhost:8080/api/notes",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+                        body: JSON.stringify({
+                            pageId: 1,
+                            note: note
+                        })
+                    }
+                );
 
-    historyDiv.innerHTML = "";
+            await response.json();
 
-    data
-    .slice()
-    .reverse()
-    .forEach(item => {
+            document
+                .getElementById("message")
+                .innerHTML =
+                "✅ Note Saved";
 
-        const div =
-        document.createElement("div");
+            document
+                .getElementById("note")
+                .value = "";
 
-        div.className = "item";
+        } catch (error) {
 
-        div.innerHTML = `
-            <div class="title">
-                ${item.title}
-            </div>
+            document
+                .getElementById("message")
+                .innerHTML =
+                "❌ Error Saving";
 
-            <div class="host">
-                ${item.hostname}
-            </div>
-
-            <div class="count">
-                Visits : ${item.visitCount}
-            </div>
-
-            <div class="time">
-                ${item.visitedAt}
-            </div>
-        `;
-
-        historyDiv.appendChild(div);
-    });
-}
-
-function loadHistory(){
-
-    chrome.storage.local.get(
-      ["history"],
-      (result) => {
-
-        allHistory =
-        result.history || [];
-
-        document.getElementById(
-          "totalPages"
-        ).textContent =
-        allHistory.length;
-
-        const uniqueSites =
-        new Set(
-            allHistory.map(
-              item => item.hostname
-            )
-        );
-
-        document.getElementById(
-          "uniqueSites"
-        ).textContent =
-        uniqueSites.size;
-
-        renderHistory(allHistory);
-      }
-    );
-}
-
-searchInput.addEventListener(
-  "input",
-  () => {
-
-    const keyword =
-    searchInput.value
-    .toLowerCase();
-
-    const filtered =
-    allHistory.filter(item =>
-      item.title
-      .toLowerCase()
-      .includes(keyword)
-      ||
-      item.hostname
-      .toLowerCase()
-      .includes(keyword)
-    );
-
-    renderHistory(filtered);
-  }
+            console.error(error);
+        }
+    }
 );
-
-clearBtn.addEventListener(
-  "click",
-  () => {
-
-    chrome.storage.local.set({
-      history:[]
-    });
-
-    loadHistory();
-  }
-);
-
-loadHistory();

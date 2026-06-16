@@ -25,8 +25,8 @@ app.post("/visited", async (req, res) => {
       title,
       hostname,
       url,
-      visit_time,
-      visit_count
+      visitTime,
+      durationSeconds = 0
     } = req.body;
 
     await pool.query(

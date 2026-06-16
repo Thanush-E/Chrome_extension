@@ -1,19 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "Visited Pages Tracker",
+  "name": "Learning Vault",
   "version": "1.0",
-
+  "description": "Track learning pages and save notes",
   "permissions": [
     "tabs",
-    "storage"
+    "storage",
+    "contextMenus",
+    "activeTab"
   ],
-
   "host_permissions": [
-    "<all_urls>",
-    "http://localhost:3000/*"
+    "http://localhost:8080/*",
+    "<all_urls>"
   ],
-
   "background": {
     "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Learning Vault"
   }
 }
